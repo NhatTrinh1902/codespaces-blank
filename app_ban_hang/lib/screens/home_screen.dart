@@ -1,8 +1,18 @@
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../models/product.dart';
 import '../services/api_service.dart';
 import 'detail_screen.dart';
+
+// ĐỊNH DẠNG GIÁ TIỀN VIỆT NAM
+String formatPrice(num price) {
+  return NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: '₫',
+    decimalDigits: 0,
+  ).format(price);
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -69,7 +79,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ElevatedButton(
                       onPressed: () {
                         setState(() {
-                          _productsFuture = _apiService.getProducts();
+                          _productsFuture =
+                              _apiService.getProducts();
                         });
                       },
                       child: const Text('Thử lại'),
@@ -133,7 +144,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         18,
                       ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
                         children: [
                           const Text(
                             'Khám phá sản phẩm',
@@ -251,14 +263,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       product.image,
                       width: double.infinity,
                       fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) {
+                      errorBuilder:
+                          (context, error, stackTrace) {
                         return Icon(
                           Icons.image_not_supported_outlined,
                           size: 45,
                           color: Colors.grey.shade400,
                         );
                       },
-                      loadingBuilder: (context, child, progress) {
+                      loadingBuilder:
+                          (context, child, progress) {
                         if (progress == null) return child;
 
                         return const Center(
@@ -281,7 +295,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     13, 2, 13, 12,
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
                     children: [
                       // DANH MỤC
                       Text(
@@ -313,9 +328,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       const Spacer(),
 
-                      // GIÁ
+                      // GIÁ TIỀN VIỆT NAM
                       Text(
-                        '\$${product.price.toStringAsFixed(2)}',
+                        formatPrice(product.price),
                         maxLines: 1,
                         style: const TextStyle(
                           fontSize: 17,

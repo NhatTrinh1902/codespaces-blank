@@ -1,6 +1,16 @@
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../models/product.dart';
+
+// ĐỊNH DẠNG GIÁ TIỀN VIỆT NAM
+String formatPrice(num price) {
+  return NumberFormat.currency(
+    locale: 'vi_VN',
+    symbol: '₫',
+    decimalDigits: 0,
+  ).format(price);
+}
 
 class DetailScreen extends StatelessWidget {
   final Product product;
@@ -49,7 +59,8 @@ class DetailScreen extends StatelessWidget {
                 ),
                 child: isDesktop
                     ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
                         children: [
                           // CỘT HÌNH ẢNH
                           Expanded(
@@ -67,7 +78,8 @@ class DetailScreen extends StatelessWidget {
                         ],
                       )
                     : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
                         children: [
                           _buildProductImage(300),
                           const SizedBox(height: 25),
@@ -236,8 +248,10 @@ class DetailScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
+
+                // GIÁ TIỀN VIỆT NAM
                 Text(
-                  '\$${product.price.toStringAsFixed(2)}',
+                  formatPrice(product.price),
                   style: const TextStyle(
                     color: primaryColor,
                     fontSize: 30,

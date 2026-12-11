@@ -23,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100], // Nền xám nhạt sang trọng
+      backgroundColor: const Color(0xFFF5F6F8), // Màu nền xám nhạt sang trọng
       body: FutureBuilder<List<Product>>(
         future: _productsFuture,
         builder: (context, snapshot) {
@@ -33,18 +33,18 @@ class _HomeScreenState extends State<HomeScreen> {
           if (snapshot.hasError) {
             return Center(child: Text('Lỗi: ${snapshot.error}'));
           }
-          
+
           final products = snapshot.data ?? [];
-          
+
           return CustomScrollView(
             slivers: [
-              // SliverAppBar xịn hơn với hiệu ứng
-              const SliverAppBar(
+              // AppBar có hiệu ứng cuộn
+              SliverAppBar(
                 expandedHeight: 120.0,
                 floating: false,
                 pinned: true,
                 backgroundColor: Colors.indigo,
-                flexibleSpace: FlexibleSpaceBar(
+                flexibleSpace: const FlexibleSpaceBar(
                   title: Text(
                     'Khám Phá Sản Phẩm',
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -52,19 +52,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   centerTitle: true,
                 ),
               ),
+              // Danh sách dạng lưới (SliverGrid)
               SliverPadding(
                 padding: const EdgeInsets.all(16.0),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 0.65, // Tỉ lệ thẻ sản phẩm
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 14,
+                    childAspectRatio: 0.72, // Tỷ lệ vàng cho thẻ sản phẩm
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final product = products[index];
-                      return _buildProductCard(product);
+                      return _buildProductCard(context, product);
                     },
                     childCount: products.length,
                   ),
@@ -77,62 +78,90 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Widget hiển thị thẻ sản phẩm đẹp mắt
-  Widget _buildProductCard(Product product) {
-    return Card(
-      elevation: 4, // Đổ bóng
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), // Bo góc
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => DetailScreen(product: product),
-            ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(10.0),
+  // Widget tạo thẻ sản phẩm
+  Widget _buildProductCard(BuildContext context, Product product) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailScreen(product: product),
+              ),
+            );
+          },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Ảnh sản phẩm
+              // Khung chứa ảnh
               Expanded(
-                child: Center(
-                  child: Image.network(
-                    product.image,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => const Icon(Icons.image_not_supported, size: 60, color: Colors.grey),
+                flex: 3,
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Center(
+                    child: Image.network(
+                      product.image,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.image_not_supported, size: 50, color: Colors.grey),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              // Tên sản phẩm
-              Text(
-                product.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-              ),
-              const Spacer(),
-              // Giá tiền
-              Text(
-                '\$${product.price.toStringAsFixed(2)}',
-                style: const TextStyle(
-                  color: Colors.indigo,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+              // Thông tin sản phẩm
+              Expanded(
+                flex: 2,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Text(
+                        product.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      Text(
+                        '\$${product.price.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          color: Colors.indigo,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.star_rounded, color: Colors.amber, size: 18),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${product.ratingRate}',
+                            style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              // Đánh giá
-              Row(
-                children: [
-                  const Icon(Icons.star, color: Colors.amber, size: 16),
-                  const SizedBox(width: 4),
-                  Text('${product.ratingRate}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                ],
               ),
             ],
           ),
